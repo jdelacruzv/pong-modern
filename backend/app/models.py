@@ -15,6 +15,11 @@ class Ball:
     vx: float
     vy: float
 
+    def move(self, delta_time: float) -> None:
+        """Move the ball according to its velocity and elapsed time."""
+        self.x += self.vx * delta_time
+        self.y += self.vy * delta_time
+
 
 @dataclass
 class Paddle:
@@ -25,4 +30,3 @@ class Paddle:
     width: float
     height: float
     speed: float
-
