@@ -10,6 +10,8 @@ class Game:
         self.ball = Ball(GAME_WIDTH / 2, GAME_HEIGHT / 2, 8, 300, 180)
         self.left_paddle = Paddle(20, 200, 12, 100, 400)
         self.right_paddle = Paddle(GAME_WIDTH - 20 - 12, 200, 12, 100, 400)
+        self.left_score = 0     # puntos del jugador izquierdo
+        self.right_score = 0    # puntos del jugador derecho
 
     def update(self, delta_time: float, left_direction: int, right_direction: int) -> None:
         """Update the game state."""
@@ -21,6 +23,7 @@ class Game:
         self.right_paddle.move(right_direction, delta_time)
         self.check_wall_collision()
         self.check_paddle_collision()
+        self.check_score()
 
     def check_wall_collision(self) -> None:
         """Check and handle collisions with the top and bottom walls."""
@@ -76,3 +79,23 @@ class Game:
         ):
             self.ball.vx *= -1
             self.ball.x = right_paddle_left - self.ball.radius
+
+    def reset_ball(self) -> None:
+        """Reset the ball to the center of the game area."""
+        self.ball.x = GAME_WIDTH / 2
+        self.ball.y = GAME_HEIGHT / 2
+        self.ball.vx = 300
+
+    def check_score(self) -> None:
+        """Check if a player scores a point."""
+        # calcular los bordes izquierdo y derecho de la pelota
+        ball_left = self.ball.x - self.ball.radius
+        ball_right = self.ball.x + self.ball.radius        
+        # detectar el punto del jugador derecho
+        if ball_right < 0:
+            self.right_score += 1
+            self.reset_ball()
+        # detectar el punto del jugador izquierdo
+        if ball_left > GAME_WIDTH:
+            self.left_score += 1
+            self.reset_ball()
