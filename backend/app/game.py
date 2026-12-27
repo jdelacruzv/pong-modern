@@ -20,6 +20,7 @@ class Game:
         self.left_paddle.move(left_direction, delta_time)
         self.right_paddle.move(right_direction, delta_time)
         self.check_wall_collision()
+        self.check_paddle_collision()
 
     def check_wall_collision(self) -> None:
         """Check and handle collisions with the top and bottom walls."""
@@ -31,3 +32,47 @@ class Game:
         if self.ball.y + self.ball.radius >= GAME_HEIGHT:
             self.ball.vy *= -1
             self.ball.y = GAME_HEIGHT - self.ball.radius
+
+
+    def check_paddle_collision(self) -> None:
+        """Check and handle collisions between the ball and paddles."""
+        # obtener los límites de la pelota
+        ball_left = self.ball.x - self.ball.radius
+        ball_right = self.ball.x + self.ball.radius
+        ball_top = self.ball.y - self.ball.radius
+        ball_bottom = self.ball.y + self.ball.radius
+
+        # obtener los límites de la pala izquierda
+        paddle_left = self.left_paddle.x
+        paddle_right = self.left_paddle.x + self.left_paddle.width
+        paddle_top = self.left_paddle.y
+        paddle_bottom = self.left_paddle.y + self.left_paddle.height
+
+        # detectar la colisión con la pala izquierda
+        if (
+            self.ball.vx < 0    # la pelota se aproxima a la pala izquierda
+            and ball_right >= paddle_left
+            and ball_left <= paddle_right
+            and ball_bottom >= paddle_top
+            and ball_top <= paddle_bottom
+        ):
+            self.ball.vx *= -1    
+            # corregir la posición después del rebote    
+            self.ball.x = paddle_right + self.ball.radius
+
+        # obtener los límites de la pala derecha
+        right_paddle_left = self.right_paddle.x
+        right_paddle_right = self.right_paddle.x + self.right_paddle.width
+        right_paddle_top = self.right_paddle.y
+        right_paddle_bottom = self.right_paddle.y + self.right_paddle.height
+
+        # detectar la colisión con la pala derecha
+        if (
+            self.ball.vx > 0    # la pelota se aproxima a la pala derecha
+            and ball_right >= right_paddle_left
+            and ball_left <= right_paddle_right
+            and ball_bottom >= right_paddle_top
+            and ball_top <= right_paddle_bottom
+        ):
+            self.ball.vx *= -1
+            self.ball.x = right_paddle_left - self.ball.radius
