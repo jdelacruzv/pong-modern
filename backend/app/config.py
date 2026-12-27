@@ -1,4 +1,4 @@
-# Dimensiones de la pista
+# Dimensiones de la pista en pixeles
 GAME_WIDTH = 800
 GAME_HEIGHT = 500
 
