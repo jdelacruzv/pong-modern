@@ -19,3 +19,15 @@ class Game:
         self.ball.move(delta_time)
         self.left_paddle.move(left_direction, delta_time)
         self.right_paddle.move(right_direction, delta_time)
+        self.check_wall_collision()
+
+    def check_wall_collision(self) -> None:
+        """Check and handle collisions with the top and bottom walls."""
+        # Pared superior
+        if self.ball.y - self.ball.radius <= 0:
+            self.ball.vy *= -1                  # invierte la velocidad vertical (vy)
+            self.ball.y = self.ball.radius      # corrige la posicion (y)
+        # Pared inferior
+        if self.ball.y + self.ball.radius >= GAME_HEIGHT:
+            self.ball.vy *= -1
+            self.ball.y = GAME_HEIGHT - self.ball.radius
