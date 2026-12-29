@@ -44,13 +44,11 @@ class Game:
         ball_right = self.ball.x + self.ball.radius
         ball_top = self.ball.y - self.ball.radius
         ball_bottom = self.ball.y + self.ball.radius
-
         # obtener los límites de la pala izquierda
         paddle_left = self.left_paddle.x
         paddle_right = self.left_paddle.x + self.left_paddle.width
         paddle_top = self.left_paddle.y
         paddle_bottom = self.left_paddle.y + self.left_paddle.height
-
         # detectar la colisión con la pala izquierda
         if (
             self.ball.vx < 0    # la pelota se aproxima a la pala izquierda
@@ -60,15 +58,15 @@ class Game:
             and ball_top <= paddle_bottom
         ):
             self.ball.vx *= -1    
+            factor = self.calculate_bounce_angle(self.left_paddle)
+            self.ball.vy = self.calculate_bounce_velocity(factor)
             # corregir la posición después del rebote    
             self.ball.x = paddle_right + self.ball.radius
-
         # obtener los límites de la pala derecha
         right_paddle_left = self.right_paddle.x
         right_paddle_right = self.right_paddle.x + self.right_paddle.width
         right_paddle_top = self.right_paddle.y
         right_paddle_bottom = self.right_paddle.y + self.right_paddle.height
-
         # detectar la colisión con la pala derecha
         if (
             self.ball.vx > 0    # la pelota se aproxima a la pala derecha
@@ -78,6 +76,8 @@ class Game:
             and ball_top <= right_paddle_bottom
         ):
             self.ball.vx *= -1
+            factor = self.calculate_bounce_angle(self.right_paddle)
+            self.ball.vy = self.calculate_bounce_velocity(factor)
             self.ball.x = right_paddle_left - self.ball.radius
 
     def reset_ball(self) -> None:
@@ -99,3 +99,20 @@ class Game:
         if ball_left > GAME_WIDTH:
             self.left_score += 1
             self.reset_ball()
+
+    def calculate_bounce_angle(self, paddle: Paddle) -> float:
+        """Calculate the bounce factor based on where the ball hits the paddle."""
+        # calculamos el centro vertical de la pala
+        paddle_center = paddle.y + paddle.height / 2
+        # calculamos la distancia entre el centro de la pelota y el centro de la pala
+        impact = self.ball.y - paddle_center
+        # factor: normalizamos la distancia para obtener un valor relativo
+        factor = impact / (paddle.height / 2)
+        # limitamos el factor de impacto: nunca sera inferior a -1 ni superior a 1
+        factor = max(-1, min(1, factor))
+        return factor
+
+    def calculate_bounce_velocity(self, factor: float) -> float:
+        """Calculate the vertical velocity based on the bounce factor."""
+        max_speed = 400
+        return factor * max_speed
