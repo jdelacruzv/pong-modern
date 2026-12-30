@@ -1,3 +1,5 @@
+import random
+
 from .models import Ball, Paddle
 from .config import GAME_WIDTH, GAME_HEIGHT
 
@@ -38,7 +40,6 @@ class Game:
         if self.ball.y + self.ball.radius >= GAME_HEIGHT:
             self.ball.vy *= -1
             self.ball.y = GAME_HEIGHT - self.ball.radius
-
 
     def check_paddle_collision(self) -> None:
         """Check and handle collisions between the ball and paddles."""
@@ -93,8 +94,8 @@ class Game:
         """Reset the ball to the center of the game area."""
         self.ball.x = GAME_WIDTH / 2
         self.ball.y = GAME_HEIGHT / 2
-        self.ball.vx = 300
-        self.ball.vy = 180
+        self.ball.vx = 300 * random.choice([-1, 1]) 
+        self.ball.vy = 180 * random.choice([-1, 1])
         self.speed_multiplier = 1.0
 
     def check_score(self) -> None:
