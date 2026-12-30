@@ -10,8 +10,11 @@ class Game:
         self.ball = Ball(GAME_WIDTH / 2, GAME_HEIGHT / 2, 8, 300, 180)
         self.left_paddle = Paddle(20, 200, 12, 100, 400)
         self.right_paddle = Paddle(GAME_WIDTH - 20 - 12, 200, 12, 100, 400)
-        self.left_score = 0     # puntos del jugador izquierdo
-        self.right_score = 0    # puntos del jugador derecho
+        self.left_score = 0                 # puntos del jugador izquierdo
+        self.right_score = 0                # puntos del jugador derecho
+        self.speed_multiplier = 1.0         # velocidad actual respecto a la velocidad base
+        self.speed_increment = 1.1          # factor de incremento del 10 %
+        self.max_speed_multiplier = 2.0     # límite de incremento, el doble de la velocidad base
 
     def update(self, delta_time: float, left_direction: int, right_direction: int) -> None:
         """Update the game state."""
@@ -44,11 +47,13 @@ class Game:
         ball_right = self.ball.x + self.ball.radius
         ball_top = self.ball.y - self.ball.radius
         ball_bottom = self.ball.y + self.ball.radius
+        
         # obtener los límites de la pala izquierda
         paddle_left = self.left_paddle.x
         paddle_right = self.left_paddle.x + self.left_paddle.width
         paddle_top = self.left_paddle.y
         paddle_bottom = self.left_paddle.y + self.left_paddle.height
+        
         # detectar la colisión con la pala izquierda
         if (
             self.ball.vx < 0    # la pelota se aproxima a la pala izquierda
@@ -59,14 +64,17 @@ class Game:
         ):
             self.ball.vx *= -1    
             factor = self.calculate_bounce_angle(self.left_paddle)
+            self.increase_ball_speed()
             self.ball.vy = self.calculate_bounce_velocity(factor)
             # corregir la posición después del rebote    
             self.ball.x = paddle_right + self.ball.radius
+        
         # obtener los límites de la pala derecha
         right_paddle_left = self.right_paddle.x
         right_paddle_right = self.right_paddle.x + self.right_paddle.width
         right_paddle_top = self.right_paddle.y
         right_paddle_bottom = self.right_paddle.y + self.right_paddle.height
+        
         # detectar la colisión con la pala derecha
         if (
             self.ball.vx > 0    # la pelota se aproxima a la pala derecha
@@ -77,6 +85,7 @@ class Game:
         ):
             self.ball.vx *= -1
             factor = self.calculate_bounce_angle(self.right_paddle)
+            self.increase_ball_speed()
             self.ball.vy = self.calculate_bounce_velocity(factor)
             self.ball.x = right_paddle_left - self.ball.radius
 
@@ -85,6 +94,8 @@ class Game:
         self.ball.x = GAME_WIDTH / 2
         self.ball.y = GAME_HEIGHT / 2
         self.ball.vx = 300
+        self.ball.vy = 180
+        self.speed_multiplier = 1.0
 
     def check_score(self) -> None:
         """Check if a player scores a point."""
@@ -114,5 +125,22 @@ class Game:
 
     def calculate_bounce_velocity(self, factor: float) -> float:
         """Calculate the vertical velocity based on the bounce factor."""
-        max_speed = 400
-        return factor * max_speed
+        max_vertical_speed = 400
+        return factor * max_vertical_speed * self.speed_multiplier   
+
+    def increase_ball_speed(self) -> None:
+        """Increase the ball speed progressively after each paddle collision."""
+        # guardamos el multiplicador anterior
+        previous_multiplier = self.speed_multiplier
+
+        # calculamos el nuevo multiplicador
+        self.speed_multiplier = min(
+            self.speed_multiplier * self.speed_increment,
+            self.max_speed_multiplier
+        )
+
+        # calculamos el incremento real
+        actual_increment = self.speed_multiplier / previous_multiplier
+
+        # aplicamos el incremento a la velicidad horizontal
+        self.ball.vx *= actual_increment
