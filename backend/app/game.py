@@ -1,7 +1,7 @@
 import random
 
 from .models import Ball, Paddle
-from .config import GAME_WIDTH, GAME_HEIGHT
+from .config import GAME_WIDTH, GAME_HEIGHT, PHYSICS_STEPS
 
 
 class Game:
@@ -23,11 +23,15 @@ class Game:
         # delta_time: tiempo transcurrido desde la última actualización, expresado en segundos.
         # left_direction: dirección de la pala izquierda (-1, 0, 1).
         # right_direction: dirección de la pala derecha (-1, 0, 1).
-        self.ball.move(delta_time)
-        self.left_paddle.move(left_direction, delta_time)
-        self.right_paddle.move(right_direction, delta_time)
-        self.check_wall_collision()
-        self.check_paddle_collision()
+        step_time = delta_time / PHYSICS_STEPS
+        
+        for _ in range(PHYSICS_STEPS):
+            self.ball.move(step_time)
+            self.left_paddle.move(left_direction, step_time)
+            self.right_paddle.move(right_direction, step_time)
+            self.check_wall_collision()
+            self.check_paddle_collision()
+        
         self.check_score()
 
     def check_wall_collision(self) -> None:
