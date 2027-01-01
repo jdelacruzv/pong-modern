@@ -1,4 +1,3 @@
-#Registro de rutas para la API.
 from fastapi import FastAPI, WebSocket
 from .websocket import websocket_endpoint
 
