@@ -18,6 +18,16 @@ class Ball:
         self.x += self.vx * delta_time
         self.y += self.vy * delta_time
 
+    def to_dict(self) -> dict:
+        """Convert the ball data into a dictionary."""
+        return {
+            "x": self.x,
+            "y": self.y,
+            "radius": self.radius,
+            "vx": self.vx,
+            "vy": self.vy
+        }
+
 
 @dataclass
 class Paddle:
@@ -35,3 +45,12 @@ class Paddle:
         self.y += direction * self.speed * delta_time
         # Impide que la pala salga de la pista
         self.y = max(0, min(self.y, GAME_HEIGHT - self.height))
+
+    def to_dict(self) -> dict:
+        """Convert the paddle data into a dictionary."""
+        return {
+            "x": self.x,
+            "y": self.y,
+            "width": self.width,
+            "height": self.height
+        }

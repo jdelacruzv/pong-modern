@@ -149,3 +149,13 @@ class Game:
 
         # aplicamos el incremento a la velicidad horizontal
         self.ball.vx *= actual_increment
+
+    def get_state(self) -> dict:
+        """Return the current state of the game."""
+        return {
+            "ball": self.ball.to_dict(),
+            "left_paddle": self.left_paddle.to_dict(),
+            "right_paddle": self.right_paddle.to_dict(),
+            "left_score": self.left_score,
+            "right_score": self.right_score
+        }
