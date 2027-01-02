@@ -1,4 +1,4 @@
-// Almacena las teclas pulsadas
+// Almacena las teclas pulsadas: evita almacenar una misma tecla varias veces.
 const keysPressed = new Set();
 
 // Escucha los eventos de teclado para detectar cuándo se pulsan las teclas
@@ -23,10 +23,8 @@ function getPlayerDirection(upKey, downKey) {
     if (isKeyPressed(upKey)) {
         return -1;
     }
-
     if (isKeyPressed(downKey)) {
         return 1;
     }
-
     return 0;
 }
