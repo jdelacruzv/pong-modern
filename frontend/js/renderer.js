@@ -51,3 +51,8 @@ function drawGame(state) {
         "#FFFFFF"
     );
 }
+
+// Calcula una posición intermedia entre dos valores.
+function lerp(start, end, amount) {
+    return start + (end - start) * amount;
+}
