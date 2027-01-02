@@ -127,10 +127,23 @@ function getInterpolatedState(renderTime) {
     return stateBuffer[stateBuffer.length - 1].state;
 }
 
+// Elimina los estados antiguos que ya no necesitamos.
+function cleanStateBuffer(renderTime) {
+    while (
+        stateBuffer.length > 2 &&
+        stateBuffer[1].timestamp < renderTime
+    ) {
+        stateBuffer.shift();
+    }
+}
+
 // Bucle de animación del juego.
 function animate() {
     // Calcula el instante que queremos representar.
     const renderTime = performance.now() - interpolationDelay;
+
+    // Elimina los estados que ya no necesitamos.
+    cleanStateBuffer(renderTime);
 
     // Obtiene el estado interpolado.
     const interpolatedState = getInterpolatedState(renderTime);
